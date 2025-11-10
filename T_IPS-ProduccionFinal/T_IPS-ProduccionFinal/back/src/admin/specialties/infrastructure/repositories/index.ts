@@ -1,0 +1,1 @@
+export { GetAllSpecialtyPrismaRepository } from "./specialty.repository"
