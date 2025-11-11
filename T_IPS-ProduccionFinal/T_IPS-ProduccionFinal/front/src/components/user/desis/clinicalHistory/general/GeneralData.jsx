@@ -2,7 +2,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { FileText, Plus, Trash2, Edit3, Save, X } from 'lucide-react';
 import { generalDataService } from '../../../../../services/clinicalHistory/clinicalHistoryService';
-import History from './history';
+import History from './History';
 
 const GeneralData = ({ medicalHistory, patientId }) => {
   const [isEditingProfile, setIsEditingProfile] = useState(false);
