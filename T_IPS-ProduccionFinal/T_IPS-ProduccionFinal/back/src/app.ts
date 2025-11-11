@@ -35,10 +35,32 @@ import { errorHandler } from "shared/middleware/errorHandler";
 
 const app = express();
 
+// Configuración de CORS para desarrollo y producción
+const allowedOrigins = [
+  "http://localhost",
+  "http://localhost:80",
+  "http://localhost:5173",
+  "http://frontend",
+  "http://frontend:80",
+  "http://telemedicinaips.s3-website-us-east-1.amazonaws.com",
+  process.env.FRONTEND_URL
+].filter(Boolean);
+
 app.use(cors({
- origin: "http://telemedicinaips.s3-website-us-east-1.amazonaws.com",
+  origin: (origin, callback) => {
+    // Permitir requests sin origin (como Postman, curl, etc.)
+    if (!origin) return callback(null, true);
+    
+    if (allowedOrigins.includes(origin)) {
+      callback(null, true);
+    } else {
+      console.warn(`⚠️ CORS: Origen no permitido: ${origin}`);
+      callback(null, true); // En desarrollo, permitir todos
+    }
+  },
   methods: ["GET","POST","PUT","DELETE","OPTIONS"],
- allowedHeaders: ["Content-Type","Authorization"]
+  allowedHeaders: ["Content-Type","Authorization"],
+  credentials: true
 }));
 
 app.use(express.json({limit:'10mb'}));
