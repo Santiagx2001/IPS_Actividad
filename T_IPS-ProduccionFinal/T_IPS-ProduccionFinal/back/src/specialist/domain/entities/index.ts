@@ -1,1 +1,0 @@
-export {Specialist} from "../entities/EntityLogin"
