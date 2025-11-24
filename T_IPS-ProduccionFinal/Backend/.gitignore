@@ -6,7 +6,7 @@ node_modules/
 migration_lock.toml
 # Environment variables
 .env
-.env.*
+
 
 
 # Build outputs (por si usas TypeScript o herramientas de compilación)

@@ -4,6 +4,8 @@ import { createContext, useContext, useState, useEffect } from "react";
 export interface UserData {
   id: number;
   name: string;
+  nombre?: string; // Added to support profile display
+  apellido?: string; // Added to support profile display
   email: string;
   role: {
     name: string;

@@ -30,7 +30,7 @@ import specialistAppointments from './specialist/presentation/routes/specialistA
 import specialistDashboard from './specialist/presentation/routes/specialisttDashboard.routes';
 import specialistAuthRoutes from "./specialist/presentation/routes/specialistAuth.routes";
 
-import { errorHandler } from "shared/middleware/errorHandler";
+import { errorHandler } from "./shared/middleware/errorHandler";
 
 
 const app = express();
@@ -40,6 +40,8 @@ const allowedOrigins = [
   "http://localhost",
   "http://localhost:80",
   "http://localhost:5173",
+  "http://localhost:3000", // Common React dev server port
+  "http://localhost:3001", // Alternative React dev server port
   "http://frontend",
   "http://frontend:80",
   "http://telemedicinaips.s3-website-us-east-1.amazonaws.com",
@@ -50,12 +52,12 @@ app.use(cors({
   origin: (origin, callback) => {
     // Permitir requests sin origin (como Postman, curl, etc.)
     if (!origin) return callback(null, true);
-    
-    if (allowedOrigins.includes(origin)) {
+
+    if (process.env.NODE_ENV === 'development' || allowedOrigins.includes(origin)) {
       callback(null, true);
     } else {
       console.warn(`⚠️ CORS: Origen no permitido: ${origin}`);
-      callback(null, true); // En desarrollo, permitir todos
+      callback(new Error(`No permitido por CORS: ${origin}`));
     }
   },
   methods: ["GET","POST","PUT","DELETE","OPTIONS"],

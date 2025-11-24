@@ -39,32 +39,30 @@ model Rol {
 }
 
 model User {
-  id                                  Int          @id @default(autoincrement()) @map("idUser")
-  firstname                           String       @db.VarChar(45)
-  second_firstname                    String?      @db.VarChar(45)
-  lastname                            String       @db.VarChar(45)
-  second_lastname                     String?      @db.VarChar(45)
+  id                                  Int                 @id @default(autoincrement()) @map("idUser")
+  firstname                           String              @db.VarChar(45)
+  second_firstname                    String?             @db.VarChar(45)
+  lastname                            String              @db.VarChar(45)
+  second_lastname                     String?             @db.VarChar(45)
   birthdate                           DateTime
   gender                              Gender
   sex                                 Sex
   language                            Language
   document_type                       DocumentType
-  phone                               String       @default("0000000000") @db.VarChar(20)
+  phone                               String              @default("0000000000") @db.VarChar(20)
   credential_users_idcredential_users Int
-  rol_idrol                           Int          @default(1)
-  status                              UserStatus   @default(Pendiente)
-  joinDate                            DateTime     @default(now()) @db.Timestamp(0)
+  rol_idrol                           Int                 @default(1)
+  status                              UserStatus          @default(Pendiente)
+  joinDate                            DateTime            @default(now()) @db.Timestamp(0)
+  calendarEvents                      CalendarEvent[]
+  Especialista                        Specialist[]
+  Paciente                            Patient[]
+  specialistRequests                  SpecialistRequest[] @relation("UserToSpecialistRequests")
+  credential_users                    CredentialUser      @relation(fields: [credential_users_idcredential_users], references: [id])
+  rol                                 Rol                 @relation(fields: [rol_idrol], references: [id])
+  userReviewsReceived                 UserReview[]        @relation("UserReviewReviewed")
+  userReviewsGiven                    UserReview[]        @relation("UserReviewReviewer")
 
-  credential_users    CredentialUser      @relation(fields: [credential_users_idcredential_users], references: [id])
-  rol                 Rol                 @relation(fields: [rol_idrol], references: [id])
-  Paciente            Patient[]
-  Especialista        Specialist[]
-  userReviewsGiven    UserReview[]        @relation("UserReviewReviewer")
-  userReviewsReceived UserReview[]        @relation("UserReviewReviewed")
-  specialistRequests  SpecialistRequest[] @relation("UserToSpecialistRequests")
-  calendarEvents      CalendarEvent[]
-
-  // Agregar la restricción única requerida
   @@unique([id, credential_users_idcredential_users, rol_idrol])
   @@map("user")
 }
@@ -183,37 +181,36 @@ model Request {
 }
 
 model Appointment {
-  id                                                  Int              @id @default(autoincrement()) @map("idappointments")
-  state                                               stateAppointment @default(Pendiente)
+  id                                                  Int                  @id @default(autoincrement()) @map("idappointments")
+  state                                               stateAppointment     @default(Pendiente)
   appoint_specialtyId                                 Int
   Paciente_idPaciente                                 Int
   Paciente_pac_data_idpac_data                        Int
   Paciente_User_idUser                                Int
-  Paciente_User_credential_users_idcredential_users   Int              @map("Paciente_User_credential_users_idcredential_users")
+  Paciente_User_credential_users_idcredential_users   Int                  @map("Paciente_User_credential_users_idcredential_users")
   Paciente_User_rol_idrol                             Int
   Specialist_idEspecialista                           Int
   Specialist_spec_data_idspec_data                    Int
   Specialist_User_idUser                              Int
-  Specialist_User_credential_users_idcredential_users Int              @map("Specialist_User_credential_users_idcredential_users")
+  Specialist_User_credential_users_idcredential_users Int                  @map("Specialist_User_credential_users_idcredential_users")
   Specialist_User_rol_idrol                           Int
-  appoint_init                                        DateTime         @db.Timestamp
-  appoint_finish                                      DateTime         @db.Timestamp
-  linkZoom                                            String?          @db.VarChar(100)
-
-  Paciente           Patient              @relation(fields: [Paciente_idPaciente, Paciente_pac_data_idpac_data, Paciente_User_idUser, Paciente_User_credential_users_idcredential_users, Paciente_User_rol_idrol], references: [id, pac_data_idpac_data, User_idUser, User_credential_users_idcredential_users, User_rol_idrol])
-  Specialist         Specialist           @relation(name: "AppointmentToSpecialist", fields: [Specialist_idEspecialista, Specialist_spec_data_idspec_data, Specialist_User_idUser, Specialist_User_credential_users_idcredential_users, Specialist_User_rol_idrol], references: [id, spec_data_idspec_data, User_idUser, User_credential_users_idcredential_users, User_rol_idrol])
-  Specialty          Specialty            @relation(fields: [appoint_specialtyId], references: [id])
-  Invoice            Invoice[]
-  MedicalOrder       MedicalOrder[]
-  AppointmentReceipt AppointmentReceipt[]
-  UserReviews        UserReview[]
+  appoint_init                                        DateTime             @db.Timestamp(6)
+  appoint_finish                                      DateTime             @db.Timestamp(6)
+  linkZoom                                            String?              @db.VarChar(100)
+  Paciente                                            Patient              @relation(fields: [Paciente_idPaciente, Paciente_pac_data_idpac_data, Paciente_User_idUser, Paciente_User_credential_users_idcredential_users, Paciente_User_rol_idrol], references: [id, pac_data_idpac_data, User_idUser, User_credential_users_idcredential_users, User_rol_idrol])
+  Specialist                                          Specialist           @relation("AppointmentToSpecialist", fields: [Specialist_idEspecialista, Specialist_spec_data_idspec_data, Specialist_User_idUser, Specialist_User_credential_users_idcredential_users, Specialist_User_rol_idrol], references: [id, spec_data_idspec_data, User_idUser, User_credential_users_idcredential_users, User_rol_idrol])
+  Specialty                                           Specialty            @relation(fields: [appoint_specialtyId], references: [id])
+  AppointmentReceipt                                  AppointmentReceipt[]
+  Invoice                                             Invoice[]
+  MedicalOrder                                        MedicalOrder[]
+  UserReviews                                         UserReview?
 
   @@map("appointments")
 }
 
 model UserReview {
-  id               Int      @id @default(autoincrement()) @map("iduser_review")
-  appointmentId    Int?     @unique
+  id               Int          @id @default(autoincrement()) @map("iduser_review")
+  appointmentId    Int?         @unique
   reviewer_id      Int
   reviewer_cred_id Int
   reviewer_rol_id  Int
@@ -222,11 +219,10 @@ model UserReview {
   reviewed_rol_id  Int
   rating           Float
   comment          String?
-  createdAt        DateTime @default(now()) @db.Timestamp(6)
-
-  appointment Appointment? @relation(fields: [appointmentId], references: [id])
-  reviewer    User         @relation("UserReviewReviewer", fields: [reviewer_id, reviewer_cred_id, reviewer_rol_id], references: [id, credential_users_idcredential_users, rol_idrol])
-  reviewed    User         @relation("UserReviewReviewed", fields: [reviewed_id, reviewed_cred_id, reviewed_rol_id], references: [id, credential_users_idcredential_users, rol_idrol])
+  createdAt        DateTime     @default(now()) @db.Timestamp(6)
+  appointment      Appointment? @relation(fields: [appointmentId], references: [id])
+  reviewed         User         @relation("UserReviewReviewed", fields: [reviewed_id, reviewed_cred_id, reviewed_rol_id], references: [id, credential_users_idcredential_users, rol_idrol])
+  reviewer         User         @relation("UserReviewReviewer", fields: [reviewer_id, reviewer_cred_id, reviewer_rol_id], references: [id, credential_users_idcredential_users, rol_idrol])
 
   @@map("user_review")
 }
@@ -299,20 +295,19 @@ model MedicalConsultation {
 }
 
 model Diagnosis {
-  id               Int            @id @default(autoincrement()) @map("iddiagnostico")
-  medicalHistoryId Int
-  cie10Code        String         @db.VarChar(20)
-  symptomDesc      String
-  duration         String         @db.VarChar(45)
-  evolution        String
-  diagnosisType    String         @db.VarChar(20)
-  isPrincipal      Boolean        @default(false)
-  diagnosisDate    DateTime       @db.Timestamp(6)
-  // Nuevos campos para impresión diagnóstica
+  id                     Int            @id @default(autoincrement()) @map("iddiagnostico")
+  medicalHistoryId       Int
+  cie10Code              String         @db.VarChar(20)
+  symptomDesc            String
+  duration               String         @db.VarChar(45)
+  evolution              String
+  diagnosisType          String         @db.VarChar(20)
+  isPrincipal            Boolean        @default(false)
+  diagnosisDate          DateTime       @db.Timestamp(6)
   impressionCie10        String?        @db.VarChar(20)
   impressionDiagnosis    String?
   impressionObservations String?
-  medicalHistory   MedicalHistory @relation(fields: [medicalHistoryId], references: [id])
+  medicalHistory         MedicalHistory @relation(fields: [medicalHistoryId], references: [id])
 
   @@map("diagnostico")
 }
@@ -401,19 +396,18 @@ model Invoice {
 }
 
 model AppointmentReceipt {
-  id                                   Int      @id @default(autoincrement()) @map("idcomprobante")
+  id                                   Int          @id @default(autoincrement()) @map("idcomprobante")
   appointmentId                        Int?
   patient_idPaciente                   Int
   patient_pac_data_idpac_data          Int
   patient_User_idUser                  Int
   patient_User_credential_users_idcred Int
   patient_User_rol_idrol               Int
-  issuedAt                             DateTime @default(now()) @db.Timestamp
-  receiptUrl                           String   @db.VarChar(255)
-  notes                                String?  @db.Text
-
-  Appointment Appointment? @relation(fields: [appointmentId], references: [id])
-  Patient     Patient      @relation(fields: [patient_idPaciente, patient_pac_data_idpac_data, patient_User_idUser, patient_User_credential_users_idcred, patient_User_rol_idrol], references: [id, pac_data_idpac_data, User_idUser, User_credential_users_idcredential_users, User_rol_idrol])
+  issuedAt                             DateTime     @default(now()) @db.Timestamp(6)
+  receiptUrl                           String       @db.VarChar(255)
+  notes                                String?
+  Appointment                          Appointment? @relation(fields: [appointmentId], references: [id])
+  Patient                              Patient      @relation(fields: [patient_idPaciente, patient_pac_data_idpac_data, patient_User_idUser, patient_User_credential_users_idcred, patient_User_rol_idrol], references: [id, pac_data_idpac_data, User_idUser, User_credential_users_idcredential_users, User_rol_idrol])
 
   @@map("comprobante_cita")
 }
@@ -440,6 +434,22 @@ model MedicalOrder {
   Specialist                              Specialist  @relation(fields: [specialist_idEspecialista, specialist_spec_data_idspec_data, specialist_User_idUser, specialist_User_credential_users_idcred, specialist_User_rol_idrol], references: [id, spec_data_idspec_data, User_idUser, User_credential_users_idcredential_users, User_rol_idrol])
 
   @@map("orden_medica")
+}
+
+model CalendarEvent {
+  id          Int      @id @default(autoincrement())
+  title       String   @db.VarChar(255)
+  description String?
+  date        DateTime @db.Date
+  time        String   @db.VarChar(10)
+  color       String   @default("#3B82F6") @db.VarChar(7)
+  type        String   @default("personal") @db.VarChar(50)
+  userId      Int
+  createdAt   DateTime @default(now()) @db.Timestamp(0)
+  updatedAt   DateTime @updatedAt @db.Timestamp(0)
+  User        User     @relation(fields: [userId], references: [id])
+
+  @@map("calendar_events")
 }
 
 enum SpecialtyStatus {
@@ -513,22 +523,4 @@ enum stateAppointment {
   Completada
   EnCurso
   Reagendada
-}
-
-// Tabla para eventos personalizados del calendario
-model CalendarEvent {
-  id          Int      @id @default(autoincrement())
-  title       String   @db.VarChar(255)
-  description String?  @db.Text
-  date        DateTime @db.Date
-  time        String   @db.VarChar(10)
-  color       String   @default("#3B82F6") @db.VarChar(7)
-  type        String   @default("personal") @db.VarChar(50)
-  userId      Int
-  createdAt   DateTime @default(now()) @db.Timestamp(0)
-  updatedAt   DateTime @updatedAt @db.Timestamp(0)
-
-  User User @relation(fields: [userId], references: [id])
-
-  @@map("calendar_events")
 }

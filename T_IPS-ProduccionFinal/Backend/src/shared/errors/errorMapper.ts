@@ -24,12 +24,12 @@ export function mapErrorToHttp(error: unknown) {
     case ErrorCode.USER_NOT_FOUND:
       return {
         status: HttpStatus.NOT_FOUND,
-        message: Message.USER_CREATED,
+        message: Message.USER_NOT_FOUND,
         code: error.code,
       };
     case ErrorCode.NOT_A_SPECIALIST:
       return {
-        status: HttpStatus.UNAUTORIZED,
+        status: HttpStatus.UNAUTHORIZED,
         message: Message.NOT_A_SPECIALIST,
         code: error.code,
       };
@@ -42,14 +42,14 @@ export function mapErrorToHttp(error: unknown) {
 
     case ErrorCode.EMAIL_NOT_VERIFIED:
       return {
-        status: HttpStatus.UNAUTORIZED,
+        status: HttpStatus.UNAUTHORIZED,
         message: Message.EMAIL_NOT_VERIFIED,
         code: error.code,
       };
 
     case ErrorCode.INVALID_PASSWORD:
       return {
-        status: HttpStatus.UNAUTORIZED,
+        status: HttpStatus.UNAUTHORIZED,
         message: Message.INVALID_PASSWORD,
         code: error.code,
       };
@@ -63,7 +63,7 @@ export function mapErrorToHttp(error: unknown) {
     case ErrorCode.DOCUMENT_ALREADY_EXISTS:
       return {
         status: HttpStatus.CONFLICT,
-        messsage: Message.DOCUMENT_ALREADY_EXISTS,
+        message: Message.DOCUMENT_ALREADY_EXISTS,
         code: error.code,
       };
 
